@@ -1,0 +1,124 @@
+@model SIMS.Web.Models.LecturerProfileViewModel
+
+@{
+    ViewData["Title"] = "Hồ sơ giảng viên";
+    var displayName = $"{Model.FirstName} {Model.LastName}".Trim();
+    var initials = string.Concat(
+        string.IsNullOrWhiteSpace(Model.FirstName) ? "" : Model.FirstName[..1],
+        string.IsNullOrWhiteSpace(Model.LastName) ? "" : Model.LastName[..1]).ToUpperInvariant();
+}
+
+<div class="container-fluid px-4 py-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+        <div>
+            <p class="text-uppercase small fw-semibold text-primary mb-1">Tài khoản giảng viên</p>
+            <h1 class="mb-1 fw-bold">Hồ sơ giảng viên</h1>
+            <p class="text-muted mb-0">Quản lý thông tin cá nhân và tài khoản SIMS.</p>
+        </div>
+        <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2 align-self-start align-self-lg-center">
+            <i class="bi bi-shield-check me-1"></i> Tài khoản giảng viên
+        </span>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-xl-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4 text-center">
+                    <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center shadow-sm mb-3" style="width: 104px; height: 104px; font-size: 2rem; font-weight: 700;">
+                        @(string.IsNullOrWhiteSpace(initials) ? "GV" : initials)
+                    </div>
+                    <h2 class="h4 fw-bold mb-1">@displayName</h2>
+                    <p class="text-muted text-break mb-3">@Model.Email</p>
+                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">
+                        <i class="bi bi-mortarboard-fill me-1"></i> @Model.Title Giảng viên
+                    </span>
+
+                    <hr class="my-4" />
+                    <div class="text-start">
+                        <div class="d-flex justify-content-between gap-3 mb-3">
+                            <span class="text-muted">Mã giảng viên</span>
+                            <strong>@Model.FacultyId</strong>
+                        </div>
+                        <div class="d-flex justify-content-between gap-3 mb-3">
+                            <span class="text-muted">Khoa / Bộ môn</span>
+                            <strong class="text-end">@Model.DepartmentName</strong>
+                        </div>
+                        <div class="d-flex justify-content-between gap-3">
+                            <span class="text-muted">Ngày bắt đầu</span>
+                            <strong>@Model.HireDate.ToString("dd/MM/yyyy")</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <h2 class="h5 fw-bold mb-1"><i class="bi bi-person-lines-fill text-primary me-2"></i>Thông tin cá nhân</h2>
+                    <p class="text-muted small mb-0">Cập nhật thông tin hiển thị trong hệ thống.</p>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-controller="Faculty" asp-action="Profile" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="FirstName" class="form-label fw-semibold"></label>
+                                <input asp-for="FirstName" class="form-control" autocomplete="family-name" />
+                                <span asp-validation-for="FirstName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="LastName" class="form-label fw-semibold"></label>
+                                <input asp-for="LastName" class="form-control" autocomplete="given-name" />
+                                <span asp-validation-for="LastName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="PhoneNumber" class="form-label fw-semibold"></label>
+                                <input asp-for="PhoneNumber" class="form-control" autocomplete="tel" />
+                                <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Email" class="form-label fw-semibold"></label>
+                                <input asp-for="Email" class="form-control" readonly />
+                                <div class="form-text">Liên hệ quản trị viên nếu cần thay đổi email đăng nhập.</div>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+                            <a asp-controller="Faculty" asp-action="Profile" class="btn btn-light border px-4">Hủy</a>
+                            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2 me-1"></i>Lưu thay đổi</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <h2 class="h5 fw-bold mb-1"><i class="bi bi-gear text-primary me-2"></i>Cài đặt tài khoản</h2>
+                </div>
+                <div class="card-body p-4">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <div>
+                            <div class="fw-semibold">Mật khẩu đăng nhập SIMS</div>
+                            <div class="small text-muted">Bạn cần mật khẩu hiện tại để xác nhận thay đổi.</div>
+                        </div>
+                        <a asp-controller="Account" asp-action="ChangePassword" class="btn btn-outline-primary">
+                            <i class="bi bi-key me-1" aria-hidden="true"></i>Đổi mật khẩu
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

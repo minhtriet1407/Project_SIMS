@@ -1,0 +1,842 @@
+@model SIMS.Application.DTOs.PagedResult<SIMS.Application.DTOs.FacultyDto>
+@{
+    ViewData["Title"] = "Quản lý Khoa & Ngành (Faculty Management)";
+    var filters = (SIMS.Application.DTOs.FacultyFilterParams)(ViewBag.FilterParams ?? new SIMS.Application.DTOs.FacultyFilterParams());
+}
+
+<!-- Custom Styles for Faculty Management -->
+<style>
+    .page-header-card {
+        background: #ffffff;
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        border-radius: 18px;
+        padding: 1.5rem 1.75rem;
+        box-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.04);
+        margin-bottom: 1.75rem;
+    }
+
+    .breadcrumb-custom {
+        font-size: 0.82rem;
+        margin-bottom: 0.4rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #64748b;
+    }
+
+    .breadcrumb-custom a {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .breadcrumb-custom a:hover {
+        text-decoration: underline;
+    }
+
+    .faculty-stat-mini {
+        background: #ffffff;
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        border-radius: 16px;
+        padding: 1.25rem 1.4rem;
+        box-shadow: 0 4px 12px -3px rgba(0, 0, 0, 0.03);
+        height: 100%;
+        display: flex;
+        align-items: center;
+        gap: 1.1rem;
+        transition: transform 0.2s ease;
+    }
+
+    .faculty-stat-mini:hover {
+        transform: translateY(-2px);
+    }
+
+    .stat-mini-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        flex-shrink: 0;
+    }
+
+    .filter-card {
+        background: #ffffff;
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        border-radius: 16px;
+        padding: 1.25rem 1.5rem;
+        box-shadow: 0 4px 12px -3px rgba(0, 0, 0, 0.03);
+        margin-bottom: 1.5rem;
+    }
+
+    .data-table-card {
+        background: #ffffff;
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        border-radius: 18px;
+        box-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.04);
+        overflow: hidden;
+    }
+
+    .table thead th {
+        background-color: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        color: #475569;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 0.9rem 1rem;
+    }
+
+    .table tbody td {
+        padding: 1rem 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 0.9rem;
+    }
+
+    .action-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+        border: 1px solid transparent;
+    }
+
+    .action-btn:hover {
+        transform: translateY(-1px);
+    }
+
+    .pagination-custom .page-link {
+        border-radius: 10px;
+        margin: 0 3px;
+        color: var(--text-main);
+        border: 1px solid #e2e8f0;
+        font-weight: 600;
+        font-size: 0.85rem;
+        padding: 0.45rem 0.85rem;
+    }
+
+    .pagination-custom .page-item.active .page-link {
+        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+        border-color: transparent;
+        color: #ffffff;
+    }
+
+    .badge-purple-subtle {
+        background-color: rgba(139, 92, 246, 0.1) !important;
+        color: #8b5cf6 !important;
+        border: 1px solid rgba(139, 92, 246, 0.2);
+    }
+
+    .badge-info-subtle {
+        background-color: rgba(14, 165, 233, 0.1) !important;
+        color: #0284c7 !important;
+        border: 1px solid rgba(14, 165, 233, 0.2);
+    }
+</style>
+
+<!-- Breadcrumb & Page Header -->
+<div class="page-header-card">
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div>
+            <div class="breadcrumb-custom">
+                <a href="/Admin"><i class="bi bi-grid-1x2-fill me-1"></i> Dashboard</a>
+                <i class="bi bi-chevron-right text-muted" style="font-size: 0.65rem;"></i>
+                <span>Faculty Management</span>
+            </div>
+            <h2 class="fw-bold mb-1 text-dark">Quản lý Khoa & Ngành Đào tạo</h2>
+            <div class="text-muted small">Cơ cấu tổ chức các khoa, viện đào tạo, phân bổ giảng viên và sinh viên trực thuộc.</div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-primary d-flex align-items-center gap-2 rounded-pill px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#createFacultyModal">
+                <i class="bi bi-plus-lg fs-6"></i>
+                <span>Thêm Khoa Mới</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Alerts / Messages -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-4 mb-4 shadow-sm border-0 d-flex align-items-center gap-2" role="alert" style="background-color: #f0fdf4; border: 1px solid #bbf7d0; color: #166534;">
+        <i class="bi bi-check-circle-fill fs-5 text-success"></i>
+        <div>@TempData["SuccessMessage"]</div>
+        <button type="button" class="btn-close shadow-none ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-4 mb-4 shadow-sm border-0 d-flex align-items-center gap-2" role="alert" style="background-color: #fef2f2; border: 1px solid #fecaca; color: #991b1b;">
+        <i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i>
+        <div>@TempData["ErrorMessage"]</div>
+        <button type="button" class="btn-close shadow-none ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- Total Faculties Statistics Bar -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="faculty-stat-mini">
+            <div class="stat-mini-icon bg-primary bg-opacity-10 text-primary">
+                <i class="bi bi-diagram-3-fill"></i>
+            </div>
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Tổng số Khoa</div>
+                <div class="fs-4 fw-bold text-dark lh-sm">@Model.TotalFacultiesCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="faculty-stat-mini">
+            <div class="stat-mini-icon bg-success bg-opacity-10 text-success">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Đang Hoạt Động</div>
+                <div class="fs-4 fw-bold text-dark lh-sm">@Model.ActiveFacultiesCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="faculty-stat-mini">
+            <div class="stat-mini-icon bg-info bg-opacity-10 text-info">
+                <i class="bi bi-mortarboard-fill"></i>
+            </div>
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Tổng Sinh Viên</div>
+                <div class="fs-4 fw-bold text-dark lh-sm">@Model.TotalStudentsCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="faculty-stat-mini">
+            <div class="stat-mini-icon bg-purple bg-opacity-10 text-purple" style="color: #8b5cf6; background: rgba(139, 92, 246, 0.1);">
+                <i class="bi bi-person-video3"></i>
+            </div>
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Tổng Giảng Viên</div>
+                <div class="fs-4 fw-bold text-dark lh-sm">@Model.TotalLecturersCount</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search, Filter & Sorting Bar -->
+<div class="filter-card">
+    <form method="get" action="/Faculties" id="filterForm">
+        <div class="row g-3 align-items-end">
+            <!-- Search Input -->
+            <div class="col-12 col-md-4">
+                <label class="form-label small fw-bold text-muted mb-1">Tìm kiếm Khoa / Ngành</label>
+                <div class="position-relative">
+                    <input type="text" 
+                           name="SearchTerm" 
+                           value="@filters.SearchTerm" 
+                           class="form-control rounded-pill ps-4" 
+                           placeholder="Nhập mã hoặc tên khoa..." />
+                </div>
+            </div>
+
+            <!-- Status Filter -->
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-bold text-muted mb-1">Trạng thái</label>
+                <select name="Status" class="form-select rounded-pill">
+                    <option value="all" selected="@(filters.Status == "all")">Tất cả</option>
+                    <option value="active" selected="@(filters.Status == "active")">Đang hoạt động</option>
+                    <option value="inactive" selected="@(filters.Status == "inactive")">Tạm ngừng</option>
+                </select>
+            </div>
+
+            <!-- Sort By -->
+            <div class="col-6 col-md-3">
+                <label class="form-label small fw-bold text-muted mb-1">Sắp xếp theo</label>
+                <select name="SortBy" class="form-select rounded-pill">
+                    <option value="code" selected="@(filters.SortBy == "code")">Mã khoa (Code)</option>
+                    <option value="name" selected="@(filters.SortBy == "name")">Tên khoa (Name)</option>
+                    <option value="students" selected="@(filters.SortBy == "students")">Số lượng sinh viên</option>
+                    <option value="lecturers" selected="@(filters.SortBy == "lecturers")">Số lượng giảng viên</option>
+                    <option value="created" selected="@(filters.SortBy == "created")">Ngày thành lập</option>
+                </select>
+            </div>
+
+            <!-- Sort Order -->
+            <div class="col-6 col-md-1.5 col-lg-1">
+                <label class="form-label small fw-bold text-muted mb-1">Thứ tự</label>
+                <select name="SortOrder" class="form-select rounded-pill">
+                    <option value="asc" selected="@(filters.SortOrder == "asc")">Tăng</option>
+                    <option value="desc" selected="@(filters.SortOrder == "desc")">Giảm</option>
+                </select>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="col-6 col-md-1.5 col-lg-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary rounded-pill flex-grow-1 shadow-sm">
+                    <i class="bi bi-funnel me-1"></i> Lọc
+                </button>
+                <a href="/Faculties" class="btn btn-outline-secondary rounded-pill px-3" title="Đặt lại bộ lọc">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Faculty Data Table -->
+<div class="data-table-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-4">Mã Khoa</th>
+                    <th>Tên Khoa / Ngành Đào Tạo</th>
+                    <th>Mô tả</th>
+                    <th class="text-center">Sinh viên</th>
+                    <th class="text-center">Giảng viên</th>
+                    <th class="text-center">Học phần</th>
+                    <th class="text-center">Trạng thái</th>
+                    <th class="text-end pe-4">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Items.Count > 0)
+                {
+                    @foreach (var f in Model.Items)
+                    {
+                        <tr>
+                            <!-- Code -->
+                            <td class="ps-4">
+                                <span class="badge bg-primary-subtle text-primary fw-bold px-2.5 py-1.5 fs-7 rounded-pill">
+                                    @f.Code
+                                </span>
+                            </td>
+
+                            <!-- Name -->
+                            <td>
+                                <div class="fw-bold text-dark fs-7">@f.Name</div>
+                                <div class="text-muted small" style="font-size: 0.75rem;">
+                                    Thành lập: @f.CreatedAt.ToString("dd/MM/yyyy")
+                                </div>
+                            </td>
+
+                            <!-- Description -->
+                            <td style="max-width: 250px;">
+                                <div class="text-truncate text-muted small" title="@f.Description">
+                                    @(string.IsNullOrWhiteSpace(f.Description) ? "—" : f.Description)
+                                </div>
+                            </td>
+
+                            <!-- Student Count -->
+                            <td class="text-center">
+                                <span class="badge bg-info-subtle px-2 py-1 rounded-pill">
+                                    <i class="bi bi-mortarboard me-1"></i> @f.StudentCount SV
+                                </span>
+                            </td>
+
+                            <!-- Lecturer Count -->
+                            <td class="text-center">
+                                <span class="badge badge-purple-subtle px-2 py-1 rounded-pill">
+                                    <i class="bi bi-person-video3 me-1"></i> @f.LecturerCount GV
+                                </span>
+                            </td>
+
+                            <!-- Course Count -->
+                            <td class="text-center">
+                                <span class="badge bg-warning-subtle px-2 py-1 rounded-pill">
+                                    <i class="bi bi-journal-bookmark me-1"></i> @f.CourseCount Môn
+                                </span>
+                            </td>
+
+                            <!-- Status -->
+                            <td class="text-center">
+                                @if (f.IsActive)
+                                {
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1">
+                                        <i class="bi bi-check-circle-fill me-1"></i> Hoạt động
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-2.5 py-1">
+                                        <i class="bi bi-pause-circle-fill me-1"></i> Tạm ngừng
+                                    </span>
+                                }
+                            </td>
+
+                            <!-- Actions -->
+                            <td class="text-end pe-4">
+                                <div class="d-inline-flex gap-1">
+                                    <!-- View Details -->
+                                    <button type="button" 
+                                            class="action-btn btn btn-light text-primary" 
+                                            title="Xem chi tiết khoa" 
+                                            data-url="@Url.Action("Details", new { id = f.Id })"
+                                            onclick="openFacultyDetailsModal(this.dataset.url)">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+
+                                    <!-- Edit -->
+                                    <button type="button" 
+                                            class="action-btn btn btn-light text-warning" 
+                                            title="Chỉnh sửa khoa" 
+                                            data-url="@Url.Action("GetFaculty", new { id = f.Id })"
+                                            onclick="openEditFacultyModal(this.dataset.url)">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+
+                                    @if (f.IsActive)
+                                    {
+                                        <button type="button" class="action-btn btn btn-light text-danger"
+                                                title="Tạm ngừng khoa" data-name="@f.Name" data-code="@f.Code"
+                                                data-check-url="@Url.Action("CheckDelete", new { id = f.Id })"
+                                                data-delete-url="@Url.Action("Delete", new { id = f.Id })"
+                                                onclick="openDeleteFacultyModal(this.dataset)">
+                                            <i class="bi bi-pause-circle"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">
+                            <div class="py-4">
+                                <i class="bi bi-search fs-1 text-secondary opacity-50 d-block mb-2"></i>
+                                <div class="fw-bold fs-6 text-dark mb-1">Không tìm thấy khoa nào phù hợp</div>
+                                <div class="small text-muted mb-3">Vui lòng thử tìm kiếm với từ khóa khác hoặc điều chỉnh bộ lọc.</div>
+                                <a href="/Faculties" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                                    <i class="bi bi-arrow-counterclockwise me-1"></i> Xóa bộ lọc
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination & Counter Footer -->
+    @if (Model.TotalItems > 0)
+    {
+        <div class="p-3 border-top d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+            <div class="text-muted small">
+                Hiển thị <strong>@(((Model.PageNumber - 1) * Model.PageSize) + 1)</strong> - 
+                <strong>@(Math.Min(Model.PageNumber * Model.PageSize, Model.TotalItems))</strong> trong tổng số 
+                <strong>@Model.TotalItems</strong> khoa
+            </div>
+
+            @if (Model.TotalPages > 1)
+            {
+                <nav aria-label="Faculty pagination">
+                    <ul class="pagination pagination-custom mb-0">
+                        <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
+                            <a class="page-link" href="@Url.Action("Index", "Faculties", new { 
+                                SearchTerm = filters.SearchTerm, 
+                                Status = filters.Status, 
+                                SortBy = filters.SortBy, 
+                                SortOrder = filters.SortOrder, 
+                                Page = Model.PageNumber - 1 
+                            })" aria-label="Previous">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                        </li>
+
+                        @for (int p = 1; p <= Model.TotalPages; p++)
+                        {
+                            <li class="page-item @(p == Model.PageNumber ? "active" : "")">
+                                <a class="page-link" href="@Url.Action("Index", "Faculties", new { 
+                                    SearchTerm = filters.SearchTerm, 
+                                    Status = filters.Status, 
+                                    SortBy = filters.SortBy, 
+                                    SortOrder = filters.SortOrder, 
+                                    Page = p 
+                                })">@p</a>
+                            </li>
+                        }
+
+                        <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
+                            <a class="page-link" href="@Url.Action("Index", "Faculties", new { 
+                                SearchTerm = filters.SearchTerm, 
+                                Status = filters.Status, 
+                                SortBy = filters.SortBy, 
+                                SortOrder = filters.SortOrder, 
+                                Page = Model.PageNumber + 1 
+                            })" aria-label="Next">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    }
+</div>
+
+<!-- ========================================================
+     MODALS: CREATE, EDIT, DETAILS, DELETE
+     ======================================================== -->
+
+<!-- 1. CREATE FACULTY MODAL -->
+<div class="modal fade" id="createFacultyModal" tabindex="-1" aria-labelledby="createFacultyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-bottom p-3 px-4">
+                <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2" id="createFacultyModalLabel">
+                    <i class="bi bi-plus-circle-fill text-primary"></i> Thêm mới Khoa & Ngành
+                </h5>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-action="Create" method="post" id="createFacultyForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-dark">Mã Khoa (Faculty Code) <span class="text-danger">*</span></label>
+                        <input type="text" name="Code" class="form-control rounded-3" placeholder="ví dụ: SE, BA, GD, AI..." required maxlength="20" style="text-transform: uppercase;" />
+                        <div class="form-text small text-muted">Mã khoa là duy nhất, không trùng lặp trong hệ thống.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-dark">Tên Khoa / Ngành (Faculty Name) <span class="text-danger">*</span></label>
+                        <input type="text" name="Name" class="form-control rounded-3" placeholder="ví dụ: Software Engineering..." required maxlength="100" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-dark">Mô tả (Description)</label>
+                        <textarea name="Description" class="form-control rounded-3" rows="3" maxlength="500" placeholder="Nhập tóm tắt mô tả chuyên môn khoa..."></textarea>
+                    </div>
+
+                    <div class="form-check form-switch mt-3">
+                        <input class="form-check-input" type="checkbox" name="IsActive" value="true" id="createIsActive" checked />
+                        <input type="hidden" name="IsActive" value="false" />
+                        <label class="form-check-label small fw-semibold text-dark" for="createIsActive">Kích hoạt hoạt động ngay sau khi tạo</label>
+                    </div>
+                </div>
+                <div class="modal-footer border-top p-3 px-4">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">Lưu Khoa Mới</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 2. EDIT FACULTY MODAL -->
+<div class="modal fade" id="editFacultyModal" tabindex="-1" aria-labelledby="editFacultyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-bottom p-3 px-4">
+                <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2" id="editFacultyModalLabel">
+                    <i class="bi bi-pencil-square text-warning"></i> Chỉnh sửa Khoa & Ngành
+                </h5>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-action="Edit" method="post" id="editFacultyForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" id="editFacultyId" />
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-dark">Mã Khoa (Faculty Code) <span class="text-danger">*</span></label>
+                        <input type="text" name="Code" id="editFacultyCode" class="form-control rounded-3" required maxlength="20" style="text-transform: uppercase;" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-dark">Tên Khoa / Ngành (Faculty Name) <span class="text-danger">*</span></label>
+                        <input type="text" name="Name" id="editFacultyName" class="form-control rounded-3" required maxlength="100" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-dark">Mô tả (Description)</label>
+                        <textarea name="Description" id="editFacultyDesc" class="form-control rounded-3" rows="3" maxlength="500"></textarea>
+                    </div>
+
+                    <div class="form-check form-switch mt-3">
+                        <input class="form-check-input" type="checkbox" name="IsActive" value="true" id="editFacultyIsActive" />
+                        <input type="hidden" name="IsActive" value="false" />
+                        <label class="form-check-label small fw-semibold text-dark" for="editFacultyIsActive">Đang hoạt động</label>
+                    </div>
+                </div>
+                <div class="modal-footer border-top p-3 px-4">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">Cập nhật thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 3. VIEW DETAILS MODAL -->
+<div class="modal fade" id="detailsFacultyModal" tabindex="-1" aria-labelledby="detailsFacultyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-bottom p-3 px-4">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-primary-subtle text-primary fs-7 rounded-pill" id="detailFacultyCodeBadge">CODE</span>
+                    <h5 class="modal-title fw-bold text-dark mb-0" id="detailFacultyNameTitle">Tên Khoa</h5>
+                </div>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <!-- Nav tabs -->
+                <ul class="nav nav-pills mb-3 gap-2" id="detailTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active rounded-pill px-3 py-1.5 small fw-bold" id="info-tab" data-bs-toggle="pill" data-bs-target="#tab-info" type="button" role="tab">Tổng quan</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link rounded-pill px-3 py-1.5 small fw-bold" id="lecturers-tab" data-bs-toggle="pill" data-bs-target="#tab-lecturers" type="button" role="tab">
+                            Giảng viên (<span id="detailLecturerCount">0</span>)
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link rounded-pill px-3 py-1.5 small fw-bold" id="students-tab" data-bs-toggle="pill" data-bs-target="#tab-students" type="button" role="tab">
+                            Sinh viên (<span id="detailStudentCount">0</span>)
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link rounded-pill px-3 py-1.5 small fw-bold" id="courses-tab" data-bs-toggle="pill" data-bs-target="#tab-courses" type="button" role="tab">
+                            Học phần (<span id="detailCourseCount">0</span>)
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="detailTabContent">
+                    <!-- Tab 1: General Info -->
+                    <div class="tab-pane fade show active" id="tab-info" role="tabpanel">
+                        <div class="p-3 bg-light rounded-3 mb-3">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <span class="text-muted small d-block">Mã Khoa</span>
+                                    <span class="fw-bold text-dark" id="detailCodeText">-</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <span class="text-muted small d-block">Trạng thái</span>
+                                    <span id="detailStatusText">-</span>
+                                </div>
+                                <div class="col-12">
+                                    <span class="text-muted small d-block">Mô tả</span>
+                                    <span class="text-dark" id="detailDescText">-</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <span class="text-muted small d-block">Ngày tạo</span>
+                                    <span class="text-dark small" id="detailCreatedAtText">-</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <span class="text-muted small d-block">Lần cập nhật cuối</span>
+                                    <span class="text-dark small" id="detailUpdatedAtText">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Lecturers -->
+                    <div class="tab-pane fade" id="tab-lecturers" role="tabpanel">
+                        <div class="table-responsive" style="max-height: 280px;">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Mã GV</th>
+                                        <th>Họ và Tên</th>
+                                        <th>Học vị</th>
+                                        <th>Email</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="detailLecturersTbody">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Students -->
+                    <div class="tab-pane fade" id="tab-students" role="tabpanel">
+                        <div class="table-responsive" style="max-height: 280px;">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Mã SV</th>
+                                        <th>Họ và Tên</th>
+                                        <th>Email</th>
+                                        <th>Ngày nhập học</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="detailStudentsTbody">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tab 4: Courses -->
+                    <div class="tab-pane fade" id="tab-courses" role="tabpanel">
+                        <div class="table-responsive" style="max-height: 280px;">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Mã Môn</th>
+                                        <th>Tên Học Phần</th>
+                                        <th>Số Tín Chỉ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="detailCoursesTbody">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-top p-3 px-4">
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 4. DELETE CONFIRMATION MODAL -->
+<div class="modal fade" id="deleteFacultyModal" tabindex="-1" aria-labelledby="deleteFacultyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-0 pb-0">
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center px-4 pb-4">
+                <div class="rounded-circle bg-danger bg-opacity-10 text-danger d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px; font-size: 2rem;">
+                    <i class="bi bi-pause-circle-fill"></i>
+                </div>
+                <h4 class="fw-bold text-dark" id="deleteFacultyModalLabel">Tạm ngừng hoạt động của khoa</h4>
+                <p class="text-muted small mt-2">
+                    Bạn có chắc chắn muốn tạm ngừng khoa <strong id="deleteFacultyNameText" class="text-dark"></strong> (<span id="deleteFacultyCodeText"></span>)?
+                </p>
+
+                <!-- Dynamic Relationship Safety Notice -->
+                <div id="deleteRelationAlert" class="alert py-2 px-3 rounded-3 small text-start my-3" role="status"></div>
+
+                <form id="deleteFacultyForm" method="post" action="">
+                    @Html.AntiForgeryToken()
+                    <div class="d-flex justify-content-center gap-2 mt-4">
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Hủy bỏ</button>
+                        <button type="submit" id="confirmDeleteBtn" class="btn btn-danger rounded-pill px-4" disabled>
+                            Tạm ngừng
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    async function loadFacultyData(url) {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('Không thể tải dữ liệu khoa.');
+        return response.json();
+    }
+
+    function renderFacultyRows(bodyId, items, getColumns, emptyText) {
+        const body = document.getElementById(bodyId);
+        body.replaceChildren();
+        if (!items.length) {
+            const emptyCell = body.insertRow().insertCell();
+            emptyCell.colSpan = body.closest('table').tHead.rows[0].cells.length;
+            emptyCell.className = 'text-center py-3 text-muted small';
+            emptyCell.textContent = emptyText;
+            return;
+        }
+
+        const classes = ['fw-bold text-primary', 'fw-semibold text-dark', 'text-muted small', 'small'];
+        for (const item of items) {
+            const row = body.insertRow();
+            getColumns(item).forEach((value, index) => {
+                const cell = row.insertCell();
+                cell.className = classes[index];
+                cell.textContent = value;
+            });
+        }
+    }
+
+    async function openFacultyDetailsModal(url) {
+        try {
+            const data = await loadFacultyData(url);
+            document.getElementById('detailFacultyCodeBadge').textContent = data.code;
+            document.getElementById('detailFacultyNameTitle').textContent = data.name;
+            document.getElementById('detailCodeText').textContent = data.code;
+            document.getElementById('detailDescText').textContent = data.description || 'Chưa có mô tả.';
+            document.getElementById('detailCreatedAtText').textContent = new Date(data.createdAt).toLocaleDateString('vi-VN');
+            document.getElementById('detailUpdatedAtText').textContent = data.updatedAt ? new Date(data.updatedAt).toLocaleDateString('vi-VN') : 'Chưa cập nhật';
+
+            const status = document.getElementById('detailStatusText');
+            status.className = data.isActive ? 'badge bg-success-subtle text-success' : 'badge bg-secondary-subtle text-secondary';
+            status.textContent = data.isActive ? 'Hoạt động' : 'Tạm ngừng';
+
+            document.getElementById('detailLecturerCount').textContent = data.associatedLecturers.length;
+            document.getElementById('detailStudentCount').textContent = data.associatedStudents.length;
+            document.getElementById('detailCourseCount').textContent = data.associatedCourses.length;
+
+            renderFacultyRows('detailLecturersTbody', data.associatedLecturers,
+                lecturer => [lecturer.facultyId, lecturer.fullName, lecturer.title || '—', lecturer.email],
+                'Chưa có giảng viên thuộc khoa này.');
+            renderFacultyRows('detailStudentsTbody', data.associatedStudents,
+                student => [student.studentId, student.fullName, student.email, new Date(student.enrollmentDate).toLocaleDateString('vi-VN')],
+                'Chưa có sinh viên thuộc khoa này.');
+            renderFacultyRows('detailCoursesTbody', data.associatedCourses,
+                course => [course.code, course.title, course.credits + ' tín chỉ'],
+                'Chưa có học phần thuộc khoa này.');
+
+            bootstrap.Tab.getOrCreateInstance(document.getElementById('info-tab')).show();
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('detailsFacultyModal')).show();
+        } catch {
+            alert('Không thể tải chi tiết khoa.');
+        }
+    }
+
+    async function openEditFacultyModal(url) {
+        try {
+            const data = await loadFacultyData(url);
+            document.getElementById('editFacultyId').value = data.id;
+            document.getElementById('editFacultyCode').value = data.code;
+            document.getElementById('editFacultyName').value = data.name;
+            document.getElementById('editFacultyDesc').value = data.description || '';
+            document.getElementById('editFacultyIsActive').checked = data.isActive;
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('editFacultyModal')).show();
+        } catch {
+            alert('Không thể tải thông tin khoa.');
+        }
+    }
+
+    async function openDeleteFacultyModal({ name, code, checkUrl, deleteUrl }) {
+        document.getElementById('deleteFacultyNameText').textContent = name;
+        document.getElementById('deleteFacultyCodeText').textContent = code;
+        const form = document.getElementById('deleteFacultyForm');
+        const alertBox = document.getElementById('deleteRelationAlert');
+        const confirmBtn = document.getElementById('confirmDeleteBtn');
+        form.setAttribute('action', deleteUrl);
+        confirmBtn.disabled = true;
+        alertBox.className = 'alert alert-info py-2 px-3 rounded-3 small text-start my-3';
+        alertBox.textContent = 'Đang kiểm tra dữ liệu trực thuộc…';
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteFacultyModal')).show();
+
+        try {
+            const data = await loadFacultyData(checkUrl);
+            if (form.getAttribute('action') !== deleteUrl) return;
+            alertBox.classList.replace('alert-info', data.canDelete ? 'alert-success' : 'alert-danger');
+            alertBox.textContent = data.message;
+            confirmBtn.disabled = !data.canDelete;
+        } catch {
+            if (form.getAttribute('action') !== deleteUrl) return;
+            alertBox.classList.replace('alert-info', 'alert-warning');
+            alertBox.textContent = 'Không thể kiểm tra dữ liệu trực thuộc. Vui lòng thử lại.';
+        }
+    }
+</script>
+}

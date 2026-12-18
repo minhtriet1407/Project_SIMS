@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SIMS University Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        var isAdmin = User.IsInRole("Administrator");
+        var isFaculty = User.IsInRole("Faculty");
+        var isStudent = User.IsInRole("Student");
+        var dashboardController = isAdmin ? "Admin" : isFaculty ? "Faculty" : isStudent ? "StudentPortal" : "Home";
+        var dashboardAction = dashboardController == "StudentPortal" ? "Profile" : "Index";
+        var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+        var action = ViewContext.RouteData.Values["action"]?.ToString();
+
+        string? CurrentPage(string target, params string[] actions) =>
+            string.Equals(controller, target, StringComparison.OrdinalIgnoreCase)
+            && (actions.Length == 0 || actions.Contains(action, StringComparer.OrdinalIgnoreCase)) ? "page" : null;
+    }
+
+    <a class="visually-hidden-focusable p-2" href="#main-content">Chuyển đến nội dung chính</a>
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg glass-panel" aria-label="Thanh công cụ">
+            <div class="container-fluid px-3 px-lg-4">
+                <button class="navbar-toggler d-md-none me-2 p-1" type="button" data-bs-toggle="offcanvas"
+                        data-bs-target="#mobileSidebar" aria-controls="mobileSidebar" aria-label="Mở trình đơn">
+                    <span class="navbar-toggler-icon" aria-hidden="true"></span>
+                </button>
+                <a class="navbar-brand d-flex align-items-center me-2 me-lg-4" asp-controller="@dashboardController" asp-action="@dashboardAction">
+                    <span class="bg-white rounded-circle p-2 shadow-sm me-2 d-none d-sm-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                        <i class="fas fa-layer-group fs-5" aria-hidden="true"></i>
+                    </span>
+                    SIMS
+                </a>
+
+                @if (isAdmin || isFaculty)
+                {
+                    var searchController = !isAdmin ? "Faculty" : controller switch
+                    {
+                        "Classes" => "Classes",
+                        "Faculties" => "Faculties",
+                        _ => "Courses"
+                    };
+                    var searchAction = isAdmin ? "Index" : "Classes";
+                    var searchLabel = searchController switch
+                    {
+                        "Faculties" => "Tìm khoa theo mã hoặc tên",
+                        "Courses" => "Tìm môn học theo mã hoặc tên",
+                        _ => "Tìm lớp học theo mã hoặc tên"
+                    };
+                    <form class="header-search me-lg-auto order-last order-lg-0" role="search" method="get"
+                          asp-controller="@searchController" asp-action="@searchAction">
+                        <input type="search" name="SearchTerm" id="facultyGlobalSearch" aria-label="@searchLabel"
+                               placeholder="@searchLabel" value="@(CurrentPage(searchController, searchAction) != null ? Context.Request.Query["SearchTerm"].ToString() : null)" />
+                        <button type="submit" class="search-icon" aria-label="Tìm kiếm">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <circle cx="10" cy="10" r="7" /><path d="M15 15l6 6" />
+                            </svg>
+                        </button>
+                    </form>
+                }
+
+                <div class="ms-auto d-flex align-items-center gap-2 gap-lg-3">
+                    @if (isAdmin)
+                    {
+                        <a class="nav-icon-btn text-decoration-none" asp-controller="Admin" asp-action="Index" asp-fragment="recent-activities"
+                           aria-label="Hoạt động gần đây" title="Hoạt động gần đây">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9" /><path d="M12 6v6l4 2" />
+                            </svg>
+                        </a>
+                    }
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container-fluid flex-grow-1">
+        <div class="row h-100">
+            <aside class="col-md-3 col-lg-2 p-0 sidebar offcanvas-md offcanvas-start shadow-sm" tabindex="-1"
+                   id="mobileSidebar" aria-label="Trình đơn SIMS">
+                <div class="offcanvas-header border-bottom">
+                    <h2 class="offcanvas-title h5 fw-bold text-primary mb-0">Trình đơn SIMS</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#mobileSidebar" aria-label="Đóng trình đơn"></button>
+                </div>
+                <nav class="offcanvas-body d-md-block py-4 px-3" aria-label="Điều hướng chính">
+                    @if (isAdmin)
+                    {
+                        <a class="sidebar-link" asp-controller="Admin" asp-action="Index" aria-current="@CurrentPage("Admin")">
+                            <i class="bi bi-grid-1x2-fill"></i> Bảng điều khiển
+                        </a>
+                        <div class="sb-sidenav-menu-heading">Quản trị viên</div>
+                        <a class="sidebar-link" asp-controller="Students" asp-action="Index" aria-current="@CurrentPage("Students")">
+                            <i class="bi bi-people-fill"></i> Quản lý sinh viên
+                        </a>
+                        <a class="sidebar-link" asp-controller="Courses" asp-action="Index" aria-current="@CurrentPage("Courses")">
+                            <i class="bi bi-journal-bookmark-fill"></i> Quản lý khóa học
+                        </a>
+                        <a class="sidebar-link" asp-controller="Classes" asp-action="Index" aria-current="@CurrentPage("Classes")">
+                            <i class="bi bi-collection-fill"></i> Quản lý lớp học
+                        </a>
+                        <a class="sidebar-link" asp-controller="Faculties" asp-action="Index" aria-current="@CurrentPage("Faculties")">
+                            <i class="bi bi-diagram-3-fill"></i> Khoa và giảng viên
+                        </a>
+                    }
+                    else if (isFaculty)
+                    {
+                        <a id="facultyDashboardLink" class="sidebar-link" asp-controller="Faculty" asp-action="Index" aria-current="@CurrentPage("Faculty", "Index")">
+                            <i class="bi bi-grid-1x2-fill"></i> Tổng quan
+                        </a>
+                        <div class="sb-sidenav-menu-heading">Giảng viên</div>
+                        <a class="sidebar-link" asp-controller="Faculty" asp-action="Classes" aria-current="@CurrentPage("Faculty", "Classes", "ClassDetails", "CourseGrades")">
+                            <i class="bi bi-journal-bookmark-fill"></i> Lớp phụ trách
+                        </a>
+                        <a id="facultyScheduleLink" class="sidebar-link" asp-controller="Faculty" asp-action="Index" asp-fragment="upcoming-schedule">
+                            <i class="bi bi-calendar3"></i> Lịch giảng
+                        </a>
+                        <a class="sidebar-link" asp-controller="Faculty" asp-action="Profile" aria-current="@CurrentPage("Faculty", "Profile")">
+                            <i class="bi bi-person-circle"></i> Hồ sơ
+                        </a>
+                    }
+                    else if (isStudent)
+                    {
+                        <div class="sb-sidenav-menu-heading">Góc học tập</div>
+                        <a class="sidebar-link" asp-controller="StudentPortal" asp-action="Profile" aria-current="@CurrentPage("StudentPortal", "Profile")">
+                            <i class="bi bi-person-badge-fill"></i> Hồ sơ cá nhân
+                        </a>
+                        <a class="sidebar-link" asp-controller="StudentPortal" asp-action="Registration" aria-current="@CurrentPage("StudentPortal", "Registration")">
+                            <i class="bi bi-plus-square-fill"></i> Đăng ký môn học
+                        </a>
+                        <a class="sidebar-link" asp-controller="StudentPortal" asp-action="MyGrades" aria-current="@CurrentPage("StudentPortal", "MyGrades")">
+                            <i class="bi bi-bar-chart-fill"></i> Bảng điểm (CPA)
+                        </a>
+                    }
+                    else
+                    {
+                        <a class="sidebar-link" asp-controller="Home" asp-action="Index" aria-current="@CurrentPage("Home")">
+                            <i class="bi bi-grid-1x2-fill"></i> Tổng quan
+                        </a>
+                    }
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="sb-sidenav-menu-heading">Tài khoản</div>
+                        <a class="sidebar-link" asp-controller="Account" asp-action="ChangePassword" aria-current="@CurrentPage("Account", "ChangePassword")">
+                            <i class="bi bi-key-fill" aria-hidden="true"></i> Đổi mật khẩu
+                        </a>
+                    }
+                </nav>
+            </aside>
+
+            <main id="main-content" class="col-md-9 col-lg-10 main-content bg-app" tabindex="-1">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
+    <script>
+        const sidebar = document.getElementById('mobileSidebar');
+        sidebar.addEventListener('click', event => {
+            if (event.target.closest('.sidebar-link')) {
+                bootstrap.Offcanvas.getInstance(sidebar)?.hide();
+            }
+        });
+
+        const dashboardLink = document.getElementById('facultyDashboardLink');
+        const scheduleLink = document.getElementById('facultyScheduleLink');
+        if (dashboardLink && scheduleLink && document.getElementById('upcoming-schedule')) {
+            function updateScheduleLink() {
+                const onSchedule = location.hash === scheduleLink.hash;
+                const current = onSchedule ? scheduleLink : dashboardLink;
+                const other = onSchedule ? dashboardLink : scheduleLink;
+                current.setAttribute('aria-current', onSchedule ? 'location' : 'page');
+                other.removeAttribute('aria-current');
+            }
+            updateScheduleLink();
+            window.addEventListener('hashchange', updateScheduleLink);
+        }
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

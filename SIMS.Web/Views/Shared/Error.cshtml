@@ -1,0 +1,27 @@
+﻿@model ErrorViewModel
+@{
+    Layout = null;
+}
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Không thể xử lý yêu cầu · SIMS</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+<body class="bg-light d-flex align-items-center min-vh-100">
+    <main class="container py-5" style="max-width: 36rem">
+        <section class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+            <strong class="text-primary mb-3">SIMS</strong>
+            <h1 class="h3">Không thể xử lý yêu cầu</h1>
+            <p>Vui lòng thử lại sau. Nếu lỗi vẫn xảy ra, hãy gửi mã yêu cầu cho quản trị viên.</p>
+            @if (Model.ShowRequestId)
+            {
+                <p class="text-break text-secondary small">Mã yêu cầu <code>@Model.RequestId</code></p>
+            }
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary align-self-start">Về trang chủ</a>
+        </section>
+    </main>
+</body>
+</html>

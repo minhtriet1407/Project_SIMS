@@ -1,0 +1,57 @@
+@using Microsoft.AspNetCore.Identity
+@using SIMS.Domain.Entities
+@inject SignInManager<AppUser> SignInManager
+@inject UserManager<AppUser> UserManager
+
+<ul class="navbar-nav align-items-center">
+@if (SignInManager.IsSignedIn(User))
+{
+    var currentUser = await UserManager.GetUserAsync(User);
+    var displayName = currentUser != null && !string.IsNullOrWhiteSpace(currentUser.FirstName) 
+        ? $"{currentUser.FirstName} {currentUser.LastName}" 
+        : (UserManager.GetUserName(User) ?? "Người dùng");
+    
+    <li class="nav-item d-flex align-items-center me-3">
+        <div class="d-flex align-items-center gap-2">
+            <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                <i class="bi bi-person-circle fs-5"></i>
+            </div>
+            <div>
+                <div class="fw-semibold text-dark lh-sm" style="font-size: 0.9rem;">@displayName</div>
+                <div class="text-muted" style="font-size: 0.75rem;">
+                    @if (User.IsInRole("Administrator"))
+                    {
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Quản trị viên</span>
+                    }
+                    else if (User.IsInRole("Faculty"))
+                    {
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Giảng viên</span>
+                    }
+                    else if (User.IsInRole("Student"))
+                    {
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Sinh viên</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </li>
+    <li class="nav-item">
+        <form class="form-inline m-0" asp-controller="Account" asp-action="Logout" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline-danger btn-sm d-flex align-items-center gap-1 rounded-pill px-3">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Đăng xuất</span>
+            </button>
+        </form>
+    </li>
+}
+else
+{
+    <li class="nav-item">
+        <a class="btn btn-primary d-flex align-items-center gap-2 rounded-pill px-4 shadow-sm" asp-controller="Account" asp-action="Login">
+            <i class="bi bi-box-arrow-in-right"></i>
+            <span>Đăng nhập SIMS</span>
+        </a>
+    </li>
+}
+</ul>

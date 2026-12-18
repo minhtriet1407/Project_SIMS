@@ -1,0 +1,996 @@
+@model SIMS.Web.Models.LoginViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Đăng nhập hệ thống - SIMS Portal";
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 & Icons -->
+    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-dark: #3730a3;
+            --secondary: #6366f1;
+            --accent: #8b5cf6;
+            --purple-deep: #1e1b4b;
+            --surface-bg: #f8fafc;
+            --card-border: #e2e8f0;
+            --text-heading: #0f172a;
+            --text-body: #475569;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--surface-bg);
+            color: var(--text-body);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* LEFT COLUMN - BRANDING */
+        .brand-column {
+            flex: 1.1;
+            position: relative;
+            background: linear-gradient(145deg, #1e1b4b 0%, #312e81 40%, #4338ca 85%, #6366f1 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 3.5rem 4rem;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        /* Ambient glowing circles */
+        .brand-column::before {
+            content: "";
+            position: absolute;
+            top: -15%;
+            right: -10%;
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.35) 0%, rgba(99, 102, 241, 0) 70%);
+            border-radius: 50%;
+            filter: blur(40px);
+            pointer-events: none;
+            animation: floatOrb 12s ease-in-out infinite alternate;
+        }
+
+        .brand-column::after {
+            content: "";
+            position: absolute;
+            bottom: -10%;
+            left: -10%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.3) 0%, rgba(99, 102, 241, 0) 70%);
+            border-radius: 50%;
+            filter: blur(50px);
+            pointer-events: none;
+            animation: floatOrb2 15s ease-in-out infinite alternate;
+        }
+
+        @@keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(-30px, 30px) scale(1.1); }
+        }
+
+        @@keyframes floatOrb2 {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, -20px) scale(1.15); }
+        }
+
+        .brand-header {
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand-logo-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            text-decoration: none;
+            color: #ffffff;
+        }
+
+        .brand-icon {
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.08));
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            color: #ffffff;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        .brand-title {
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .brand-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 9999px;
+            padding: 0.3rem 0.85rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: #e0e7ff;
+            backdrop-filter: blur(8px);
+            margin-top: 0.25rem;
+        }
+
+        .brand-content {
+            position: relative;
+            z-index: 2;
+            margin: auto 0;
+            max-width: 540px;
+        }
+
+        .brand-hero-title {
+            font-size: 2.75rem;
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.25rem;
+            color: #ffffff;
+        }
+
+        .brand-hero-title span {
+            background: linear-gradient(135deg, #c7d2fe 0%, #e0e7ff 50%, #fbcfe8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-hero-desc {
+            font-size: 1.05rem;
+            color: #c7d2fe;
+            line-height: 1.6;
+            margin-bottom: 2.5rem;
+            font-weight: 400;
+        }
+
+        .feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .feature-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 1.15rem;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 1.15rem 1.4rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            background: rgba(255, 255, 255, 0.14);
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .feature-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05));
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .feature-title {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.2rem;
+        }
+
+        .feature-desc {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            line-height: 1.45;
+            margin: 0;
+        }
+
+        .brand-footer {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            padding-top: 1.5rem;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        /* RIGHT COLUMN - LOGIN FORM */
+        .form-column {
+            flex: 0.9;
+            background-color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 4rem;
+            position: relative;
+        }
+
+        .form-wrapper {
+            width: 100%;
+            max-width: 460px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-header {
+            margin-bottom: 2rem;
+        }
+
+        .form-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-heading);
+            letter-spacing: -0.025em;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-subtitle {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        /* Demo Accounts Helper Bar */
+        .demo-bar {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .demo-bar-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-heading);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .demo-pills {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .demo-pill {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 0.35rem 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-body);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .demo-pill:hover {
+            background: #4f46e5;
+            color: #ffffff;
+            border-color: #4f46e5;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.2);
+        }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-heading);
+            margin-bottom: 0.45rem;
+        }
+
+        .input-group-custom {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-leading-icon {
+            position: absolute;
+            left: 1rem;
+            color: #94a3b8;
+            font-size: 1.15rem;
+            pointer-events: none;
+            transition: color 0.2s ease;
+            z-index: 4;
+        }
+
+        .form-control-custom {
+            width: 100%;
+            height: 48px;
+            padding: 0.65rem 1rem 0.65rem 2.85rem;
+            font-family: inherit;
+            font-size: 0.95rem;
+            color: var(--text-heading);
+            background-color: #ffffff;
+            border: 1.5px solid var(--card-border);
+            border-radius: 12px;
+            transition: all 0.25s ease;
+        }
+
+        .form-control-custom:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+            background-color: #ffffff;
+        }
+
+        .form-control-custom:focus + .input-leading-icon,
+        .input-group-custom:focus-within .input-leading-icon {
+            color: var(--primary);
+        }
+
+        .form-control-custom::placeholder {
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        /* Password input specific */
+        .password-toggle-btn {
+            position: absolute;
+            right: 0.75rem;
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            padding: 0.4rem;
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            z-index: 4;
+        }
+
+        .password-toggle-btn:hover {
+            color: var(--primary);
+            background-color: #f1f5f9;
+        }
+
+        .has-toggle {
+            padding-right: 3rem;
+        }
+
+        /* Remember & Forgot Row */
+        .options-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 0.25rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.875rem;
+        }
+
+        .custom-checkbox-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .custom-checkbox-wrap input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 5px;
+            cursor: pointer;
+            display: grid;
+            place-content: center;
+            transition: all 0.2s ease;
+            margin: 0;
+        }
+
+        .custom-checkbox-wrap input[type="checkbox"]:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .custom-checkbox-wrap input[type="checkbox"]:checked::before {
+            content: "\F26E";
+            font-family: "bootstrap-icons";
+            font-size: 11px;
+            color: #ffffff;
+            font-weight: 800;
+        }
+
+        .custom-checkbox-wrap:hover input[type="checkbox"] {
+            border-color: var(--primary);
+        }
+
+        .checkbox-label {
+            color: var(--text-body);
+            font-weight: 500;
+        }
+
+        .forgot-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+
+        .forgot-link:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        /* Submit Button */
+        .btn-submit {
+            width: 100%;
+            height: 50px;
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 50%, #7c3aed 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            box-shadow: 0 4px 16px rgba(79, 70, 229, 0.35);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(79, 70, 229, 0.45);
+        }
+
+        .btn-submit:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.75;
+            cursor: not-allowed;
+        }
+
+        .btn-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2.5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #ffffff;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @@keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .btn-submit.is-loading .btn-text {
+            display: none;
+        }
+
+        .btn-submit.is-loading .btn-icon {
+            display: none;
+        }
+
+        .btn-submit.is-loading .btn-spinner {
+            display: inline-block;
+        }
+
+        /* Divider */
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 1.75rem 0;
+            color: #94a3b8;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .auth-divider span {
+            padding: 0 1rem;
+            text-transform: lowercase;
+        }
+
+        /* Google OAuth Button */
+        .btn-google {
+            width: 100%;
+            height: 48px;
+            background-color: #ffffff;
+            color: #1e293b;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            transition: all 0.25s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-google:hover {
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            color: #0f172a;
+        }
+
+        .google-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Alerts & Validations */
+        .alert-custom {
+            border-radius: 12px;
+            padding: 0.9rem 1.15rem;
+            font-size: 0.88rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            line-height: 1.45;
+        }
+
+        .alert-danger-custom {
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        .alert-success-custom {
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+        }
+
+        .validation-error-text {
+            color: #dc2626;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-top: 0.35rem;
+            display: block;
+        }
+
+        /* RESPONSIVE BREAKPOINTS */
+        @@media (max-width: 991.98px) {
+            .auth-container {
+                flex-direction: column;
+            }
+
+            .brand-column {
+                flex: none;
+                padding: 2.5rem 2rem;
+            }
+
+            .brand-hero-title {
+                font-size: 2.2rem;
+            }
+
+            .feature-list {
+                display: none;
+            }
+
+            .form-column {
+                flex: none;
+                padding: 2.5rem 1.5rem 3.5rem 1.5rem;
+            }
+        }
+
+        @@media (max-width: 575.98px) {
+            .brand-column {
+                padding: 1.25rem;
+            }
+
+            .brand-logo-wrap > div:last-child {
+                display: flex;
+                flex-wrap: wrap;
+                gap: .75rem;
+                align-items: center;
+            }
+
+            .brand-badge {
+                margin: 0;
+                font-size: .65rem;
+            }
+
+            .brand-content, .brand-footer, .demo-bar-title > span:last-child {
+                display: none;
+            }
+
+            .form-column {
+                padding: 1.5rem 1.25rem;
+            }
+
+            .form-header, .demo-bar {
+                margin-bottom: 1.25rem;
+            }
+
+            .form-title {
+                font-size: 1.65rem;
+            }
+
+            .demo-pills {
+                gap: .4rem;
+            }
+
+            .demo-pill {
+                flex: 1 0 auto;
+                justify-content: center;
+                padding: .5rem .35rem;
+                min-height: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-container">
+        <!-- LEFT COLUMN: BRANDING & PORTAL SHOWCASE -->
+        <div class="brand-column">
+            <div class="brand-header">
+                <a href="/" class="brand-logo-wrap">
+                    <div class="brand-icon">
+                        <i class="bi bi-mortarboard-fill"></i>
+                    </div>
+                    <div>
+                        <div class="brand-title">SIMS</div>
+                        <span class="brand-badge">Academic Portal</span>
+                    </div>
+                </a>
+            </div>
+
+            <div class="brand-content">
+                <h1 class="brand-hero-title">
+                    Student Information <br />
+                    <span>Management System</span>
+                </h1>
+                <p class="brand-hero-desc">
+                    Cổng dịch vụ số và xác thực tập trung dành cho Cán bộ quản lý, Giảng viên và Sinh viên toàn trường.
+                </p>
+
+                <div class="feature-list">
+                    <div class="feature-card">
+                        <div class="feature-icon-box">
+                            <i class="bi bi-person-workspace"></i>
+                        </div>
+                        <div>
+                            <div class="feature-title">Góc Học Tập & Tín Chỉ</div>
+                            <p class="feature-desc">Đăng ký học phần trực tuyến, theo dõi điểm số môn học và cập nhật tiến độ tích lũy CPA tức thì.</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon-box">
+                            <i class="bi bi-easel2"></i>
+                        </div>
+                        <div>
+                            <div class="feature-title">Phân Hệ Giảng Viên</div>
+                            <p class="feature-desc">Quản lý lớp học chuyên ngành, theo dõi danh sách sinh viên và nhập biểu điểm trực tuyến bảo mật.</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon-box">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <div>
+                            <div class="feature-title">Tài khoản trường cấp</div>
+                            <p class="feature-desc">Mỗi tài khoản được cấp quyền theo vai trò sinh viên, giảng viên hoặc quản trị viên.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="brand-footer">
+                <div>© @DateTime.Now.Year SIMS University</div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: LOGIN FORM -->
+        <div class="form-column">
+            <div class="form-wrapper">
+                <div class="form-header">
+                    <h2 class="form-title">Chào mừng trở lại</h2>
+                    <p class="form-subtitle">Đăng nhập tài khoản SIMS để truy cập các dịch vụ học tập và quản trị.</p>
+                </div>
+
+                <environment include="Development">
+                <div class="demo-bar">
+                    <div class="demo-bar-title">
+                        <span><i class="bi bi-lightning-charge-fill text-warning me-1"></i> Tài khoản thử nghiệm có sẵn</span>
+                        <span class="text-muted fw-normal" style="font-size: 0.72rem;">Bấm để tự động điền</span>
+                    </div>
+                    <div class="demo-pills">
+                        <button type="button" class="demo-pill" onclick="fillCredentials('admin@sims.com', 'Admin@123')">
+                            <i class="bi bi-shield-lock-fill text-danger"></i>
+                            <span>Admin</span>
+                        </button>
+                        <button type="button" class="demo-pill" onclick="fillCredentials('faculty@sims.com', 'Faculty@123')">
+                            <i class="bi bi-person-badge-fill text-primary"></i>
+                            <span>Giảng viên</span>
+                        </button>
+                        <button type="button" class="demo-pill" onclick="fillCredentials('student@sims.com', 'Student@123')">
+                            <i class="bi bi-mortarboard-fill text-success"></i>
+                            <span>Sinh viên</span>
+                        </button>
+                    </div>
+                </div>
+
+                </environment>
+
+                <!-- Alert Messages -->
+                @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+                {
+                    <div class="alert-custom alert-danger-custom" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0 text-danger"></i>
+                        <div>
+                            @foreach (var error in ViewData.ModelState[string.Empty]!.Errors)
+                            {
+                                <div>@error.ErrorMessage</div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                {
+                    <div class="alert-custom alert-danger-custom" role="alert">
+                        <i class="bi bi-exclamation-circle-fill fs-5 flex-shrink-0 text-danger"></i>
+                        <div>@Model.ErrorMessage</div>
+                    </div>
+                }
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert-custom alert-success-custom" role="alert">
+                        <i class="bi bi-check-circle-fill fs-5 flex-shrink-0 text-success"></i>
+                        <div>@TempData["SuccessMessage"]</div>
+                    </div>
+                }
+
+                <!-- MAIN LOGIN FORM -->
+                <form id="loginForm" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl" method="post" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <!-- Email Field -->
+                    <div class="form-group">
+                        <label for="inputEmail" class="form-label">Email trường cấp</label>
+                        <div class="input-group-custom">
+                            <i class="bi bi-envelope input-leading-icon"></i>
+                            <input asp-for="Email" 
+                                   id="inputEmail"
+                                   type="email" 
+                                   class="form-control-custom" 
+                                   placeholder="Ví dụ: sinhvien@sims.com"
+                                   autocomplete="username" 
+                                   required />
+                        </div>
+                        <span asp-validation-for="Email" class="validation-error-text"></span>
+                    </div>
+
+                    <!-- Password Field -->
+                    <div class="form-group">
+                        <label for="inputPassword" class="form-label">Mật khẩu</label>
+                        <div class="input-group-custom">
+                            <i class="bi bi-shield-lock input-leading-icon"></i>
+                            <input asp-for="Password" 
+                                   id="inputPassword"
+                                   type="password" 
+                                   class="form-control-custom has-toggle" 
+                                   placeholder="••••••••" 
+                                   autocomplete="current-password" 
+                                   required />
+                            <button type="button" 
+                                    id="togglePasswordBtn" 
+                                    class="password-toggle-btn" 
+                                    aria-controls="inputPassword" aria-pressed="false"
+                                    aria-label="Hiển thị hoặc ẩn mật khẩu" 
+                                    onclick="togglePasswordVisibility()">
+                                <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Password" class="validation-error-text"></span>
+                    </div>
+
+                    <!-- Options Row: Remember Me & Forgot Password -->
+                    <div class="options-row">
+                        <label class="custom-checkbox-wrap" for="checkboxRememberMe">
+                            <input asp-for="RememberMe" id="checkboxRememberMe" type="checkbox" />
+                            <span class="checkbox-label">Ghi nhớ đăng nhập</span>
+                        </label>
+                        <a asp-controller="Account" asp-action="ForgotPassword" class="forgot-link">
+                            Quên mật khẩu?
+                        </a>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="submitBtn" class="btn-submit">
+                        <span class="btn-spinner"></span>
+                        <span class="btn-text">Đăng nhập Cổng SIMS</span>
+                        <i class="bi bi-arrow-right-short fs-4 btn-icon"></i>
+                    </button>
+                </form>
+
+                @if (Model.ExternalLogins.Any(s => s.Name == "Google"))
+                {
+                <div class="auth-divider">
+                    <span>hoặc tiếp tục bằng</span>
+                </div>
+
+                <!-- Google OAuth Form -->
+                <form asp-controller="Account" asp-action="ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="provider" value="Google" />
+                    <button type="submit" class="btn-google">
+                        <!-- Google Official "G" Vector SVG -->
+                        <svg class="google-icon" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
+                        </svg>
+                        <span>Đăng nhập với Google Workspace</span>
+                    </button>
+                </form>
+
+                <div class="mt-4 text-center">
+                    <span class="text-muted" style="font-size: 0.82rem;">
+                        Tài khoản Google cần thuộc danh sách tài khoản được cấp quyền bởi Đại học SIMS.
+                    </span>
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // Password Visibility Toggle
+        function togglePasswordVisibility() {
+            var passwordInput = document.getElementById("inputPassword");
+            var toggleIcon = document.getElementById("togglePasswordIcon");
+            document.getElementById("togglePasswordBtn").setAttribute("aria-pressed", passwordInput.type === "password");
+            
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                toggleIcon.classList.remove("bi-eye");
+                toggleIcon.classList.add("bi-eye-slash");
+            } else {
+                passwordInput.type = "password";
+                toggleIcon.classList.remove("bi-eye-slash");
+                toggleIcon.classList.add("bi-eye");
+            }
+        }
+
+        // Test credentials auto-filler
+        function fillCredentials(email, password) {
+            var emailInput = document.getElementById("inputEmail");
+            var passwordInput = document.getElementById("inputPassword");
+            
+            emailInput.value = email;
+            passwordInput.value = password;
+            
+            // Trigger visual feedback / animation
+            emailInput.focus();
+            setTimeout(function() {
+                passwordInput.focus();
+            }, 100);
+        }
+
+        // Form Submit Loading State
+        document.getElementById("loginForm").addEventListener("submit", function(e) {
+            var form = $(this);
+            // If jQuery unobtrusive validation is active and form is invalid, do not show spinner
+            if (form.valid && !form.valid()) {
+                return;
+            }
+
+            var submitBtn = document.getElementById("submitBtn");
+            submitBtn.classList.add("is-loading");
+            submitBtn.setAttribute("disabled", "disabled");
+        });
+    </script>
+</body>
+</html>

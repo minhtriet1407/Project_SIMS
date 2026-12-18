@@ -1,0 +1,41 @@
+.vs/
+*.user
+*.suo
+*.rsuser
+*.userosscache
+*.sln.docstates
+
+# .NET build and test outputs
+[Bb]in/
+[Oo]bj/
+TestResults/
+artifacts/
+*.trx
+*.coverage
+*.coveragexml
+*.nupkg
+*.log
+node_modules/
+
+# Local configuration and publishing credentials
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.*.Local.json
+secrets.json
+*.pubxml
+*.publishsettings
+*.pfx
+*.p12
+*.key
+*.pem
+
+# Local databases and backups
+*.mdf
+*.ldf
+*.ndf
+*.bak
+*.db
+*.sqlite
+*.sqlite3
